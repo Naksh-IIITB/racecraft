@@ -108,7 +108,7 @@ def replay_tab() -> None:
             f"The forecast was off by **{error:.2f} places** on average. "
             f"Assuming nobody moved was off by **{simple:.2f}**."
         )
-    chart, table = st.columns([3, 2])
+    chart, table = st.columns([4, 3])
     chart.plotly_chart(
         field_chart(view, show_actual=reveal), width="stretch", config={"displayModeBar": False}
     )
@@ -120,7 +120,7 @@ def replay_tab() -> None:
         .rename(columns=columns),
         hide_index=True,
         width="stretch",
-        height=38 + 35 * len(view),
+        height=41 + 35 * len(view),
         column_config={name: PERCENT for name in ("Win", "Podium", "Points")},
     )
     st.divider()
