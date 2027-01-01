@@ -54,6 +54,8 @@ RACES: dict[str, str | None] = {
     "Qatar": "Qatar — Lusail",
     "Abu Dhabi": "Abu Dhabi — Yas Marina",
 }
+# Earlier and later calendars used other names, too.
+OTHER_RACES = ["French", "German", "Portuguese", "Styrian", "Tuscan", "Eifel", "Sakhir", "Turkish", "Russian", "Mexican", "Brazilian", "Barcelona"] + ["70th Anniversary"]
 LAP_FIELDS = {
     "lap": "lap",
     "time": "lap_seconds",
@@ -63,6 +65,9 @@ LAP_FIELDS = {
     "sesT": "session_seconds",
     "pin": "pit_in",
     "pout": "pit_out",
+    "team": "team",
+    "wR": "raining",
+    "lSD": "started",
 }
 
 
@@ -91,7 +96,12 @@ def laps_from_source(drivers: dict[str, dict], *, year: int, race: str) -> pd.Da
     laps = pd.concat(frames, ignore_index=True).replace("None", np.nan)
     for column in ("lap", "lap_seconds", "tyre_age", "session_seconds"):
         laps[column] = pd.to_numeric(laps[column], errors="coerce")
-    laps["track_status"] = laps.track_status.astype(str)
+    for column in ("team", "raining", "started"):
+        if column not in laps:
+            laps[column] = np.nan
+    laps["raining"] = laps.raining.map({True: 1.0, False: 0.0})
+    laps["started"] = pd.to_datetime(laps.started, errors="coerce")
+    laps["track_status"] = laps.track_status.fillna("").astype(str)
     laps["pitted"] = laps.pit_in.notna()
     laps["out_lap"] = laps.pit_out.notna()
     laps = laps.drop(columns=["pit_in", "pit_out"]).dropna(
@@ -131,7 +141,7 @@ def load_seasons(years: Iterable[int], cache: Path) -> pd.DataFrame:
             laps.to_parquet(path)
         return laps
 
-    jobs = [(year, race) for year in years for race in RACES]
+    jobs = [(year, race) for year in years for race in [*RACES, *OTHER_RACES]]
     with ThreadPoolExecutor(6) as pool:
         found = [laps for laps in pool.map(one, jobs) if laps is not None]
     if not found:
