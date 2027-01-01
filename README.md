@@ -1,87 +1,66 @@
 # RaceCraft
 
-**A counterfactual Formula 1 race-strategy simulator.** It evaluates *pit now*, *extend*, and compound-change options from a driver-lap decision point, returning a distribution of simulated finish positions—not a falsely certain single answer.
+**Forecasts how a Formula 1 race will finish, from any point in the race.** It combines a race simulator with a machine learning model trained on seven seasons, and shows how sure it is about every car.
 
-![The RaceCraft dashboard comparing pit calls at Monaco](docs/dashboard.png)
+[Try it in your browser](https://naksh-iiitb.github.io/naksh-sharma-portfolio/#racecraft), or run the full dashboard below.
 
-## Tested on real races
+![The RaceCraft dashboard replaying the 2026 Italian Grand Prix](docs/dashboard.png)
 
-Forecasting the finishing order from mid-race, on 23 races from 2025 that were not used for fitting:
+## How accurate is it?
 
-| Forecast | Average error |
-| --- | --- |
-| **RaceCraft, calibrated on 2023–24** | **1.65 places** |
-| Everyone finishes where they are now | 1.95 places |
-| RaceCraft's original twin | 2.12 places |
+I trained it on 2019 to 2025, froze it, and then tested it once on the 2026 season. That was 23 races it had never seen, under new car rules.
 
-It helps most in the first half of a race. By three-quarter distance the simple guess is slightly better. [Method, full results and limits](docs/backtest.md).
+| Average error, in places | All | At 25% distance | At 50% | At 75% |
+| --- | --- | --- | --- | --- |
+| **RaceCraft** | **1.45** | **1.75** | **1.48** | **1.11** |
+| Usual movement from each place | 1.72 | 2.27 | 1.68 | 1.22 |
+| Everyone stays where they are | 1.83 | 2.50 | 1.80 | 1.19 |
 
-## Architecture
+Its forecast was within two places for 86% of cars. [Method, full results and limits](docs/backtest.md).
 
-![RaceCraft architecture](docs/architecture.svg)
+## What you can do with it
 
-## What works today
+- **Replay any 2026 race.** Pick a lap, see the forecast for every car, then reveal what really happened.
+- **Try a pit stop.** Compare stopping now, later or not at all for any car.
+- **Use your own timing data** from a CSV file or, on a Mac, a screenshot.
 
-- A deterministic, tested race-state engine with tyre degradation, pit loss, traffic penalties, and safety-car scenarios.
-- All 24 venues on the announced 2026 calendar as selectable, editable circuit presets, including a provisional Madrid entry.
-- Quick strategy actions and an optional observed-degradation meter for trackside what-if recalibration.
-- An all-car **digital-twin baseline**: multi-car race state, explicit opponent pit policies, sampled VSC/safety-car events, and replayable trajectories.
-- Monte Carlo comparison of candidate pit windows on laptop CPU.
-- Cached OpenF1 ingestion for 2023+ lap, stint, pit, race-control, and session data.
-- FastF1 adapter (optional dependency) for richer 2018+ session timing and tyre data.
-- Streamlit dashboard with included synthetic sample race data so the UI starts with no download.
+## Run it
 
-## Quick start
+Needs Python 3.10 or newer. The 2026 forecasts are included, so nothing else has to be downloaded.
 
 ```bash
-cd racecraft
-python -m venv .venv && source .venv/bin/activate
+git clone https://github.com/Naksh-IIITB/racecraft.git && cd racecraft
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e '.[dev]'
 streamlit run app/streamlit_app.py
-pytest
 ```
 
-To bind specifically to local IPv6, run `make demo-ipv6`, then open [http://[::1]:8501](http://[::1]:8501).
-
-For live OpenF1 data, install `requests` (included), then run:
+Run the tests with `pytest`. To repeat the 2026 test from scratch, which downloads the lap data and takes several minutes:
 
 ```bash
-python -m racecraft.ingestion.openf1 --year 2025 --out data/raw/openf1
+python -m racecraft.evaluation.season_test --test 2026
 ```
 
-Once you have selected a race session key, fetch the modelling tables and make a leak-safe decision dataset:
+## How it works
 
-```bash
-python -m racecraft.ingestion.openf1 --year 2025 --session-key 1234 --out data/raw/openf1
-python -m racecraft.pipeline \
-  --laps data/raw/openf1/laps_session_key-1234.parquet \
-  --stints data/raw/openf1/stints_session_key-1234.parquet \
-  --race-control data/raw/openf1/race_control_session_key-1234.parquet \
-  --year 2025
-```
+1. **Rebuild the race** as it stood after a given lap: gaps, pace, tyres, stops, flags and weather.
+2. **Simulate it to the flag** hundreds of times, with pit stops, safety cars and retirements.
+3. **Learn from real races.** A gradient-boosted model takes the race state, the simulation and recent form, and estimates each car's chance of finishing in each place.
+4. **Make the forecast consistent,** so that no two cars are given the same place.
 
-Data are cached as Parquet locally and ignored by Git. OpenF1 historical data is available from 2023 onward; see [its API documentation](https://openf1.org/docs/). FastF1 data availability and caching are documented in the [FastF1 project](https://github.com/theOehrly/Fast-F1/tree/main/docs). Do not use the bundled code to scrape sources aggressively.
+Pit stop comparisons use the simulator alone. They can't be checked against history, because nobody knows how a race would have gone with a different stop.
 
-## Current scope and research integrity
+## Where things are
 
-The dashboard still runs the original, uncalibrated twin, whose parameters are transparent heuristics. The calibrated forecast is available in code as `racecraft.simulation.calibrated`, and moving the dashboard onto it is the next step. After that comes testing counterfactual *decision quality*, which the backtest does not cover. A real alternate strategy is unobserved, so RaceCraft never labels its recommendation as historical ground truth.
+| Folder | Contents |
+| --- | --- |
+| `app/` | The dashboard |
+| `src/racecraft/forecast/` | The learned forecast, its inputs and the pit stop comparison |
+| `src/racecraft/simulation/` | The race simulators |
+| `src/racecraft/evaluation/` | Tests against real races |
+| `results/` | Saved scores |
+| `docs/` | [Accuracy](docs/backtest.md), [method](docs/methodology.md), [model cards](docs/model_cards.md) and [data sources](docs/data_sources.md) |
 
-## Project layout
+## Credits
 
-`src/racecraft` holds data contracts, ingestion, the simulator, and charts; `app/` is the UI; `tests/` protects the race-state logic; and `docs/` records methodology and data attribution.
-
-## Research workflow
-
-1. Download a small, filtered set of sessions into the local cache.
-2. Build decision rows with features frozen before the next lap.
-3. Evaluate pace and neutralisation probability with season-ordered backtests.
-4. Plug calibrated distributions into the all-car twin, compare policies using common random seeds, and report uncertainty.
-5. Publish a case study only with its assumptions, calibration metrics, source attribution, and known failure modes.
-
-## Screenshot input
-
-On macOS, the dashboard can read an uploaded F1 timing screenshot using Apple's built-in Vision OCR. It extracts visible positions, driver names, gaps, tyre ages, and a best-effort tyre colour. A single image does not reliably reveal every car's clean pace or every tyre icon, so RaceCraft always presents an editable review table before it runs an all-car forecast. Screenshots stay local.
-
-## Attribution
-
-OpenF1 is unofficial Formula 1 data. Jolpica and FastF1 have their own terms and rate limits. Keep source attribution in any public deployment and cache downloaded data. This repository ships only generated sample data.
+Lap data comes from [TracingInsights](https://github.com/TracingInsights) (Apache-2.0), built on [FastF1](https://github.com/theOehrly/Fast-F1). RaceCraft is a student project and is not affiliated with Formula 1.

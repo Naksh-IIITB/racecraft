@@ -109,6 +109,11 @@ class FinishModel:
         return out
 
 
+def place_reached(cdf: np.ndarray, chance: float) -> np.ndarray:
+    """The best place each car reaches with at least this chance."""
+    return (cdf >= chance - 1e-9).argmax(axis=1) + 1
+
+
 def score_table(
     table: pd.DataFrame, predictions: list[tuple[np.ndarray, np.ndarray]]
 ) -> pd.DataFrame:
@@ -121,8 +126,7 @@ def score_table(
         places = np.arange(1, len(rows) + 1)
         cdf = p.cumsum(axis=1)
         happened = places[None, :] >= actual[:, None]
-        pick = lambda q: (cdf >= q - 1e-9).argmax(axis=1) + 1
-        low, median, high = pick(0.1), pick(0.5), pick(0.9)
+        low, median, high = (place_reached(cdf, q) for q in (0.1, 0.5, 0.9))
         frame = pd.DataFrame(
             {
                 "race": part.year.astype(str) + " " + part.race,

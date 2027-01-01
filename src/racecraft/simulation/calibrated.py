@@ -39,6 +39,14 @@ class TwinParameters:
     retirement_hazard: float = 0.00083  # per car, per lap
 
 
+@dataclass(frozen=True)
+class PitPlan:
+    """A stop to try for one car. `lap=None` means staying out to the flag."""
+
+    lap: int | None
+    compound: str | None = None
+
+
 def _next_compound(remaining: np.ndarray, current: np.ndarray) -> np.ndarray:
     """Hard for a long run home, otherwise medium, and never the same one twice."""
     choice = np.where(remaining > 20, 2, 1)
@@ -55,11 +63,16 @@ def forecast_positions(
     parameters: TwinParameters | None = None,
     n_simulations: int = 500,
     seed: int = 2026,
+    plans: dict[int, PitPlan] | None = None,
 ) -> np.ndarray:
     """Return finishing positions, shape (n_simulations, cars), in snapshot order.
 
     `snapshot` follows `racecraft.data.snapshot`. An optional boolean
     `must_stop` column marks cars that have not yet used a second compound.
+
+    `plans` forces the next stop of some cars, keyed by row number. Forecasts with
+    different plans share the same random events, so their difference is the plan.
+    After a planned stop the car follows the usual rules again.
     """
     if not 0 < current_lap < total_laps:
         raise ValueError("current_lap must be between 0 and total_laps")
@@ -89,6 +102,19 @@ def forecast_positions(
         rng.exponential(1 / max(p.retirement_hazard, 1e-9), shape)
     )
     caution_left = np.zeros(n_simulations, int)
+    plans = dict(plans or {})
+    for car, plan in plans.items():
+        if not 0 <= car < cars:
+            raise ValueError("a plan names a car that is not in the snapshot")
+        if plan.lap is not None and not current_lap < plan.lap < total_laps:
+            raise ValueError("a planned stop must fall between now and the last lap")
+        if plan.lap is not None and plan.compound not in COMPOUNDS:
+            raise ValueError("a planned stop needs a dry compound")
+    # Drawn apart from the main stream so that plans never shift other random events.
+    plan_rng = np.random.default_rng(seed + 1)
+    stop_noise = (
+        plan_rng.normal(0, 0.8, (total_laps - current_lap, *shape)) if plans else None
+    )
 
     for lap in range(current_lap + 1, total_laps + 1):
         starts = (caution_left == 0) & (rng.random(n_simulations) < p.safety_car_hazard)
@@ -110,12 +136,23 @@ def forecast_positions(
         # A cheap stop under caution is taken by anyone who still has to stop.
         opportunist = needs_stop & caution[:, None] & (age > 5)
         stops = due | opportunist
+        for car, plan in plans.items():
+            if plan.lap is None or lap <= plan.lap:
+                stops[:, car] = lap == plan.lap
         if stops.any():
             loss = np.where(caution, pit_loss * SAFETY_CAR_PIT_DISCOUNT, pit_loss)
-            elapsed += stops * (loss[:, None] + rng.normal(0, 0.8, shape))
+            noise = (
+                rng.normal(0, 0.8, shape)
+                if stop_noise is None
+                else stop_noise[lap - current_lap - 1]
+            )
+            elapsed += stops * (loss[:, None] + noise)
             compound = np.where(
                 stops, _next_compound(np.full(shape, remaining), compound), compound
             )
+            for car, plan in plans.items():
+                if lap == plan.lap:
+                    compound[:, car] = COMPOUNDS.index(plan.compound)
             age = np.where(stops, 0, age)
             must_stop = must_stop & ~stops
         wear = p.wear_scale * (_WEAR[compound] * age + 0.0012 * age**2)

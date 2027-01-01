@@ -7,3 +7,4 @@ data/processed/
 fastf1_cache/
 *.parquet
 !data/sample/*.parquet
+!data/season_*.parquet

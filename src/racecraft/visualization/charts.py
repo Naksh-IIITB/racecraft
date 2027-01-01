@@ -1,68 +1,81 @@
 from __future__ import annotations
 
 import pandas as pd
-import plotly.express as px
+import plotly.graph_objects as go
+
+FORECAST, ACTUAL, NOW, TEXT = "#e07b39", "#4a90d9", "#9aa0a8", "#dfe3ea"
 
 
-def strategy_chart(results: list) -> object:
-    rows = [
-        {
-            "Strategy": r.strategy.label,
-            "Delta vs stay out (s)": r.delta_to_baseline_seconds,
-            "Direction": "Faster" if r.delta_to_baseline_seconds >= 0 else "Slower",
-        }
-        for r in results
-    ]
-    frame = pd.DataFrame(rows).sort_values("Delta vs stay out (s)", ascending=False)
-    return px.bar(
-        frame,
-        y="Strategy",
-        x="Delta vs stay out (s)",
-        color="Direction",
-        color_discrete_map={"Faster": "#53dfc6", "Slower": "#ff4d61"},
-        title="STRATEGY BOARD · time gained versus staying out",
-        hover_data={"Direction": False},
-    ).update_layout(
-        height=max(340, 56 * len(frame)),
-        xaxis_title="Seconds gained (+) or lost (−)",
-        yaxis_title="",
-        margin={"l": 12, "r": 22, "t": 65, "b": 50},
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(12,18,29,.68)",
-        font={"color": "#e7edf7", "family": "Inter, Arial, sans-serif"},
-        title_font={"size": 16, "color": "#65e5d1"},
-        xaxis={"gridcolor": "rgba(148,163,184,.18)", "zerolinecolor": "#ffbe3d"},
-        yaxis={"gridcolor": "rgba(0,0,0,0)"},
+def field_chart(view: pd.DataFrame, *, show_actual: bool) -> go.Figure:
+    """Forecast finish of every car: likely range, best guess, and the result if wanted.
+
+    Needs driver_id, position, low, likely and high, plus actual and finished when
+    `show_actual` is set.
+    """
+    view = view.sort_values("position")
+    cars = view.driver_id.astype(str)
+    figure = go.Figure()
+    figure.add_bar(
+        x=view.high - view.low + 1,
+        base=view.low - 0.5,
+        y=cars,
+        orientation="h",
+        width=0.4,
+        name="Likely range (80%)",
+        marker={"color": FORECAST, "opacity": 0.32, "cornerradius": 4},
+        customdata=view[["low", "high"]],
+        hovertemplate="%{y}: between P%{customdata[0]} and P%{customdata[1]}<extra></extra>",
     )
-
-
-def position_progression_chart(
-    progression: pd.DataFrame, drivers: list[str], target_driver: str
-) -> object:
-    """Show expected race order over time for a target and nearby rivals."""
-    frame = progression.loc[progression.driver_id.isin(drivers)].copy()
-    return px.line(
-        frame,
-        x="lap",
-        y="expected_position",
-        color="driver_id",
-        markers=True,
-        title="PROJECTED RACE ORDER · target versus nearby rivals",
-        labels={
-            "lap": "Race lap",
-            "expected_position": "Expected position",
-            "driver_id": "Car",
+    figure.add_scatter(
+        x=view.position,
+        y=cars,
+        mode="markers",
+        name="Place now",
+        marker={"symbol": "line-ns-open", "size": 13, "color": NOW, "line": {"width": 2}},
+        hovertemplate="%{y}: P%{x} now<extra></extra>",
+    )
+    figure.add_scatter(
+        x=view.likely,
+        y=cars,
+        mode="markers",
+        name="Forecast finish",
+        marker={"size": 11, "color": FORECAST, "line": {"width": 2, "color": "#101622"}},
+        hovertemplate="%{y}: forecast P%{x}<extra></extra>",
+    )
+    if show_actual:
+        done = view[view.finished]
+        figure.add_scatter(
+            x=done.actual,
+            y=done.driver_id.astype(str),
+            mode="markers",
+            name="Actual finish",
+            marker={
+                "symbol": "diamond",
+                "size": 11,
+                "color": ACTUAL,
+                "line": {"width": 2, "color": "#101622"},
+            },
+            hovertemplate="%{y}: finished P%{x}<extra></extra>",
+        )
+    figure.update_layout(
+        height=90 + 27 * len(view),
+        margin={"l": 0, "r": 8, "t": 34, "b": 30},
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"color": TEXT, "size": 14},
+        legend={"orientation": "h", "y": 1.0, "yanchor": "bottom", "x": 0},
+        xaxis={
+            "title": "Finishing place",
+            "range": [0.4, len(view) + 0.6],
+            "tickvals": [1, *range(5, len(view) + 1, 5)],
+            "gridcolor": "rgba(255,255,255,.08)",
+            "zeroline": False,
+            "fixedrange": True,
         },
-        category_orders={"driver_id": [target_driver, *[d for d in drivers if d != target_driver]]},
-        color_discrete_sequence=["#ff4655", "#65e5d1", "#ffbe3d", "#a78bfa", "#60a5fa"],
-    ).update_layout(
-        height=390,
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(12,18,29,.68)",
-        font={"color": "#e7edf7", "family": "Inter, Arial, sans-serif"},
-        title_font={"size": 16, "color": "#65e5d1"},
-        legend_title_text="",
-        margin={"l": 12, "r": 22, "t": 65, "b": 50},
-        xaxis={"gridcolor": "rgba(148,163,184,.18)"},
-        yaxis={"autorange": "reversed", "dtick": 1, "gridcolor": "rgba(148,163,184,.18)"},
+        yaxis={
+            "categoryorder": "array",
+            "categoryarray": list(cars)[::-1],
+            "fixedrange": True,
+        },
     )
+    return figure

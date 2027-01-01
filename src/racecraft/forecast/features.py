@@ -111,7 +111,7 @@ def _clean(past: pd.DataFrame) -> pd.DataFrame:
         & past.lap_seconds.notna()
     ].copy()
     wear = [
-        WEAR_SCALE * degradation_seconds(c, a) if c in DRY and a == a else 0.0
+        WEAR_SCALE * degradation_seconds(c, a) if c in DRY and not np.isnan(a) else 0.0
         for c, a in zip(clean.compound, clean.tyre_age)
     ]
     clean["fresh"] = clean.lap_seconds - wear
@@ -281,15 +281,25 @@ def iterate_races(laps: pd.DataFrame) -> Iterator[pd.DataFrame]:
 
 
 def training_table(
-    laps: pd.DataFrame, fractions: Iterable[float], history: History | None = None
+    laps: pd.DataFrame,
+    fractions: Iterable[float] | None,
+    history: History | None = None,
 ) -> pd.DataFrame:
-    """Features and outcomes for many decision points, race by race in date order."""
+    """Features and outcomes for many decision points, race by race in date order.
+
+    `fractions=None` describes every lap from 10% to 90% of the race. Pass the same
+    `history` to a second call to carry it on into a later season.
+    """
     history = history if history is not None else History()
     tables = []
     for race_laps in iterate_races(laps):
         total = int(race_laps.lap.max())
-        for fraction in fractions:
-            lap = round(total * fraction)
+        if fractions is None:
+            first, final = round(total * 0.1), round(total * 0.9)
+            points = [(lap / total, lap) for lap in range(first, final + 1)]
+        else:
+            points = [(fraction, round(total * fraction)) for fraction in fractions]
+        for fraction, lap in points:
             rows = describe(race_laps, lap, total, history)
             if rows is None:
                 continue

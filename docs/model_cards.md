@@ -1,5 +1,17 @@
 # Model cards
 
+## FinishModel
+
+**Purpose:** the chance of each running car finishing in each place, after any lap from 10% to 90% of the race.
+
+**Model:** three averaged histogram gradient boosting classifiers on an ordinal target, followed by balancing across cars. See [the method](methodology.md).
+
+**Training data:** 152 races from 2019 to 2025, each at 11 points, which gives about 31,000 car situations.
+
+**Result:** 1.45 places of average error on the unseen 2026 season. See [the full test](backtest.md).
+
+**Limitations:** it knows nothing about penalties under investigation, car damage, team orders or tyre sets left. New drivers and teams start with no form. It forecasts what usually follows a situation, so it can't say what a different strategy would have done.
+
 ## PaceModel
 
 **Purpose:** estimate the next clean lap time conditional on the state known after the prior lap.
