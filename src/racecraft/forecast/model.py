@@ -71,6 +71,8 @@ class FinishModel:
 
     def fit(self, table: pd.DataFrame, weights: np.ndarray | None = None) -> FinishModel:
         self.columns = self.features or [c for c in table if c not in NOT_FEATURES]
+        # Some scikit-learn versions cannot fit a column that has no values at all.
+        self.columns = [c for c in self.columns if table[c].notna().any()]
         size = table.field_size.to_numpy(int)
         rows = np.repeat(np.arange(len(table)), size - 1)
         places = np.concatenate([np.arange(1, n) for n in size])
