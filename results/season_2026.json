@@ -1,0 +1,255 @@
+{
+  "train_seasons": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "test_season": 2026,
+  "test_races": 23,
+  "test_decision_points": 69,
+  "all_conditions": {
+    "forecast": {
+      "car_forecasts": 1248,
+      "mean_abs_error": 1.446,
+      "exactly_right": 0.348,
+      "within_two": 0.855,
+      "rps": 1.124,
+      "coverage_80": 0.877,
+      "width_80": 5.7,
+      "points_brier": 0.0757,
+      "podium_brier": 0.053
+    },
+    "usual_movement": {
+      "car_forecasts": 1248,
+      "mean_abs_error": 1.72,
+      "exactly_right": 0.296,
+      "within_two": 0.782,
+      "rps": 1.326,
+      "coverage_80": 0.889,
+      "width_80": 7.45,
+      "points_brier": 0.0916,
+      "podium_brier": 0.066
+    },
+    "hold_position": {
+      "car_forecasts": 1248,
+      "mean_abs_error": 1.827,
+      "exactly_right": 0.304,
+      "within_two": 0.764,
+      "rps": 1.827,
+      "coverage_80": 0.304,
+      "width_80": 1.0,
+      "points_brier": 0.1218,
+      "podium_brier": 0.0857
+    }
+  },
+  "dry_only": {
+    "forecast": {
+      "car_forecasts": 1209,
+      "mean_abs_error": 1.433,
+      "exactly_right": 0.35,
+      "within_two": 0.855,
+      "rps": 1.113,
+      "coverage_80": 0.88,
+      "width_80": 5.7,
+      "points_brier": 0.0752,
+      "podium_brier": 0.0526
+    },
+    "usual_movement": {
+      "car_forecasts": 1209,
+      "mean_abs_error": 1.715,
+      "exactly_right": 0.297,
+      "within_two": 0.782,
+      "rps": 1.321,
+      "coverage_80": 0.889,
+      "width_80": 7.49,
+      "points_brier": 0.0917,
+      "podium_brier": 0.066
+    },
+    "hold_position": {
+      "car_forecasts": 1209,
+      "mean_abs_error": 1.822,
+      "exactly_right": 0.305,
+      "within_two": 0.763,
+      "rps": 1.822,
+      "coverage_80": 0.305,
+      "width_80": 1.0,
+      "points_brier": 0.1216,
+      "podium_brier": 0.0852
+    },
+    "simulator_alone": {
+      "car_forecasts": 1209,
+      "mean_abs_error": 1.586,
+      "exactly_right": 0.294,
+      "within_two": 0.824,
+      "rps": 1.215,
+      "coverage_80": 0.838,
+      "width_80": 5.04,
+      "points_brier": 0.0824,
+      "podium_brier": 0.0577
+    }
+  },
+  "by_race_distance": {
+    "0.25": {
+      "forecast": {
+        "car_forecasts": 416,
+        "mean_abs_error": 1.748,
+        "exactly_right": 0.276,
+        "within_two": 0.8,
+        "rps": 1.352,
+        "coverage_80": 0.88,
+        "width_80": 7.25,
+        "points_brier": 0.0941,
+        "podium_brier": 0.0578
+      },
+      "usual_movement": {
+        "car_forecasts": 416,
+        "mean_abs_error": 2.267,
+        "exactly_right": 0.195,
+        "within_two": 0.673,
+        "rps": 1.708,
+        "coverage_80": 0.894,
+        "width_80": 9.86,
+        "points_brier": 0.1176,
+        "podium_brier": 0.0743
+      },
+      "hold_position": {
+        "car_forecasts": 416,
+        "mean_abs_error": 2.495,
+        "exactly_right": 0.178,
+        "within_two": 0.637,
+        "rps": 2.495,
+        "coverage_80": 0.178,
+        "width_80": 1.0,
+        "points_brier": 0.1587,
+        "podium_brier": 0.101
+      }
+    },
+    "0.5": {
+      "forecast": {
+        "car_forecasts": 416,
+        "mean_abs_error": 1.483,
+        "exactly_right": 0.308,
+        "within_two": 0.858,
+        "rps": 1.143,
+        "coverage_80": 0.877,
+        "width_80": 5.64,
+        "points_brier": 0.0806,
+        "podium_brier": 0.0509
+      },
+      "usual_movement": {
+        "car_forecasts": 416,
+        "mean_abs_error": 1.675,
+        "exactly_right": 0.281,
+        "within_two": 0.793,
+        "rps": 1.305,
+        "coverage_80": 0.899,
+        "width_80": 7.66,
+        "points_brier": 0.0971,
+        "podium_brier": 0.0654
+      },
+      "hold_position": {
+        "car_forecasts": 416,
+        "mean_abs_error": 1.796,
+        "exactly_right": 0.269,
+        "within_two": 0.788,
+        "rps": 1.796,
+        "coverage_80": 0.269,
+        "width_80": 1.0,
+        "points_brier": 0.137,
+        "podium_brier": 0.0841
+      }
+    },
+    "0.75": {
+      "forecast": {
+        "car_forecasts": 416,
+        "mean_abs_error": 1.106,
+        "exactly_right": 0.459,
+        "within_two": 0.906,
+        "rps": 0.877,
+        "coverage_80": 0.873,
+        "width_80": 4.2,
+        "points_brier": 0.0523,
+        "podium_brier": 0.0505
+      },
+      "usual_movement": {
+        "car_forecasts": 416,
+        "mean_abs_error": 1.216,
+        "exactly_right": 0.411,
+        "within_two": 0.88,
+        "rps": 0.965,
+        "coverage_80": 0.873,
+        "width_80": 4.83,
+        "points_brier": 0.0602,
+        "podium_brier": 0.0584
+      },
+      "hold_position": {
+        "car_forecasts": 416,
+        "mean_abs_error": 1.19,
+        "exactly_right": 0.466,
+        "within_two": 0.868,
+        "rps": 1.19,
+        "coverage_80": 0.466,
+        "width_80": 1.0,
+        "points_brier": 0.0697,
+        "podium_brier": 0.0721
+      }
+    }
+  },
+  "forecast_minus": {
+    "usual_movement": {
+      "abs_error": [
+        -0.274,
+        -0.386,
+        -0.158
+      ],
+      "rps": [
+        -0.202,
+        -0.287,
+        -0.107
+      ],
+      "points_brier": [
+        -0.016,
+        -0.024,
+        -0.007
+      ]
+    },
+    "hold_position": {
+      "abs_error": [
+        -0.381,
+        -0.483,
+        -0.285
+      ],
+      "rps": [
+        -0.703,
+        -0.822,
+        -0.589
+      ],
+      "points_brier": [
+        -0.046,
+        -0.061,
+        -0.032
+      ]
+    },
+    "simulator_alone_dry": {
+      "abs_error": [
+        -0.153,
+        -0.232,
+        -0.08
+      ],
+      "rps": [
+        -0.103,
+        -0.176,
+        -0.043
+      ],
+      "points_brier": [
+        -0.007,
+        -0.014,
+        -0.001
+      ]
+    }
+  }
+}
