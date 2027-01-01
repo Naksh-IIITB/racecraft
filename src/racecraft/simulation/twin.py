@@ -62,6 +62,7 @@ class TwinEnsembleResult:
     classification: pd.DataFrame
     position_progression: pd.DataFrame
     scenario_count: int
+    position_probabilities: pd.DataFrame  # driver_id rows, finishing place columns
 
 
 class EventHazard:
@@ -314,7 +315,10 @@ def simulate_twin_ensemble(
         .mean()
         .rename(columns={"position": "expected_position"})
     )
-    return TwinEnsembleResult(summary, progression, n_simulations)
+    probabilities = pd.crosstab(
+        positions.driver_id, positions.position, normalize="index"
+    )
+    return TwinEnsembleResult(summary, progression, n_simulations, probabilities)
 
 
 def demo_grid(size: int = 20) -> tuple[list[DriverProfile], dict[str, PitPolicy]]:

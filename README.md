@@ -2,6 +2,22 @@
 
 **A counterfactual Formula 1 race-strategy simulator.** It evaluates *pit now*, *extend*, and compound-change options from a driver-lap decision point, returning a distribution of simulated finish positions—not a falsely certain single answer.
 
+![The RaceCraft dashboard comparing pit calls at Monaco](docs/dashboard.png)
+
+## Tested on real races
+
+Forecasting the finishing order from mid-race, on 23 races from 2025 that were not used for fitting:
+
+| Forecast | Average error |
+| --- | --- |
+| **RaceCraft, calibrated on 2023–24** | **1.65 places** |
+| Everyone finishes where they are now | 1.95 places |
+| RaceCraft's original twin | 2.12 places |
+
+It helps most in the first half of a race. By three-quarter distance the simple guess is slightly better. [Method, full results and limits](docs/backtest.md).
+
+## Architecture
+
 ![RaceCraft architecture](docs/architecture.svg)
 
 ## What works today
@@ -48,7 +64,7 @@ Data are cached as Parquet locally and ignored by Git. OpenF1 historical data is
 
 ## Current scope and research integrity
 
-The baseline models are deliberately transparent heuristics. The next milestone is fitting pace, opponent pit-window, and safety-car survival models on time-split historical data, then evaluating calibration and counterfactual *decision quality*. A real alternate strategy is unobserved, so RaceCraft never labels its recommendation as historical ground truth.
+The dashboard still runs the original, uncalibrated twin, whose parameters are transparent heuristics. The calibrated forecast is available in code as `racecraft.simulation.calibrated`, and moving the dashboard onto it is the next step. After that comes testing counterfactual *decision quality*, which the backtest does not cover. A real alternate strategy is unobserved, so RaceCraft never labels its recommendation as historical ground truth.
 
 ## Project layout
 

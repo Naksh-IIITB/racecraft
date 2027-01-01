@@ -5,7 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import pandas as pd
-from sklearn.metrics import brier_score_loss, mean_absolute_error, mean_squared_error
+from sklearn.metrics import (
+    brier_score_loss,
+    mean_absolute_error,
+    root_mean_squared_error,
+)
 
 
 def rolling_backtest(
@@ -48,7 +52,7 @@ def rolling_backtest(
                     "test_season": int(test_season),
                     "n": len(test),
                     "mae": mean_absolute_error(test[target], prediction),
-                    "rmse": mean_squared_error(test[target], prediction, squared=False),
+                    "rmse": root_mean_squared_error(test[target], prediction),
                 }
             )
     return pd.DataFrame(results)

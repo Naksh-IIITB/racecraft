@@ -1,0 +1,210 @@
+{
+  "train_seasons": [
+    2023,
+    2024
+  ],
+  "test_season": 2025,
+  "test_races": 23,
+  "test_decision_points": 64,
+  "parameters": {
+    "pace_weight": 0.43885,
+    "low_overtaking_factor": 0.69149,
+    "pace_sd": 0.11079,
+    "wear_scale": 0.5,
+    "stint_scale": 1.07117,
+    "stint_sd": 0.3451,
+    "safety_car_hazard": 0.00316,
+    "retirement_hazard": 0.00083
+  },
+  "overall": {
+    "hold_position": {
+      "car_forecasts": 1161,
+      "mean_abs_error": 1.952,
+      "rps": 1.952,
+      "coverage_80": 0.293,
+      "width_80": 1.0,
+      "points_brier": 0.1395
+    },
+    "historical_spread": {
+      "car_forecasts": 1161,
+      "mean_abs_error": 1.842,
+      "rps": 1.392,
+      "coverage_80": 0.851,
+      "width_80": 6.89,
+      "points_brier": 0.1042
+    },
+    "original_twin": {
+      "car_forecasts": 1161,
+      "mean_abs_error": 2.117,
+      "rps": 1.921,
+      "coverage_80": 0.403,
+      "width_80": 1.98,
+      "points_brier": 0.1388
+    },
+    "calibrated_twin": {
+      "car_forecasts": 1161,
+      "mean_abs_error": 1.649,
+      "rps": 1.206,
+      "coverage_80": 0.888,
+      "width_80": 6.32,
+      "points_brier": 0.0882
+    }
+  },
+  "by_race_distance": {
+    "0.25": {
+      "hold_position": {
+        "car_forecasts": 365,
+        "mean_abs_error": 2.447,
+        "rps": 2.447,
+        "coverage_80": 0.247,
+        "width_80": 1.0,
+        "points_brier": 0.1753
+      },
+      "historical_spread": {
+        "car_forecasts": 365,
+        "mean_abs_error": 2.216,
+        "rps": 1.691,
+        "coverage_80": 0.866,
+        "width_80": 9.37,
+        "points_brier": 0.1322
+      },
+      "original_twin": {
+        "car_forecasts": 365,
+        "mean_abs_error": 2.307,
+        "rps": 2.069,
+        "coverage_80": 0.414,
+        "width_80": 2.33,
+        "points_brier": 0.162
+      },
+      "calibrated_twin": {
+        "car_forecasts": 365,
+        "mean_abs_error": 1.918,
+        "rps": 1.417,
+        "coverage_80": 0.915,
+        "width_80": 8.14,
+        "points_brier": 0.1173
+      }
+    },
+    "0.5": {
+      "hold_position": {
+        "car_forecasts": 401,
+        "mean_abs_error": 2.072,
+        "rps": 2.072,
+        "coverage_80": 0.272,
+        "width_80": 1.0,
+        "points_brier": 0.1521
+      },
+      "historical_spread": {
+        "car_forecasts": 401,
+        "mean_abs_error": 2.015,
+        "rps": 1.469,
+        "coverage_80": 0.828,
+        "width_80": 6.82,
+        "points_brier": 0.1109
+      },
+      "original_twin": {
+        "car_forecasts": 401,
+        "mean_abs_error": 2.135,
+        "rps": 1.948,
+        "coverage_80": 0.389,
+        "width_80": 1.89,
+        "points_brier": 0.1356
+      },
+      "calibrated_twin": {
+        "car_forecasts": 401,
+        "mean_abs_error": 1.603,
+        "rps": 1.152,
+        "coverage_80": 0.895,
+        "width_80": 6.12,
+        "points_brier": 0.0769
+      }
+    },
+    "0.75": {
+      "hold_position": {
+        "car_forecasts": 395,
+        "mean_abs_error": 1.372,
+        "rps": 1.372,
+        "coverage_80": 0.357,
+        "width_80": 1.0,
+        "points_brier": 0.0937
+      },
+      "historical_spread": {
+        "car_forecasts": 395,
+        "mean_abs_error": 1.322,
+        "rps": 1.039,
+        "coverage_80": 0.861,
+        "width_80": 4.68,
+        "points_brier": 0.0714
+      },
+      "original_twin": {
+        "car_forecasts": 395,
+        "mean_abs_error": 1.924,
+        "rps": 1.757,
+        "coverage_80": 0.408,
+        "width_80": 1.75,
+        "points_brier": 0.1206
+      },
+      "calibrated_twin": {
+        "car_forecasts": 395,
+        "mean_abs_error": 1.446,
+        "rps": 1.066,
+        "coverage_80": 0.856,
+        "width_80": 4.84,
+        "points_brier": 0.0729
+      }
+    }
+  },
+  "calibrated_minus": {
+    "hold_position": {
+      "abs_error": [
+        -0.303,
+        -0.437,
+        -0.161
+      ],
+      "rps": [
+        -0.746,
+        -0.87,
+        -0.614
+      ],
+      "points_brier": [
+        -0.051,
+        -0.077,
+        -0.026
+      ]
+    },
+    "historical_spread": {
+      "abs_error": [
+        -0.194,
+        -0.343,
+        -0.049
+      ],
+      "rps": [
+        -0.186,
+        -0.278,
+        -0.098
+      ],
+      "points_brier": [
+        -0.016,
+        -0.028,
+        -0.002
+      ]
+    },
+    "original_twin": {
+      "abs_error": [
+        -0.469,
+        -0.596,
+        -0.337
+      ],
+      "rps": [
+        -0.715,
+        -0.857,
+        -0.569
+      ],
+      "points_brier": [
+        -0.051,
+        -0.068,
+        -0.034
+      ]
+    }
+  }
+}
